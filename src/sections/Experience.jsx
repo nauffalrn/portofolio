@@ -8,25 +8,6 @@ const VISIBLE_BULLETS = 3;
 
 const isCurrent = (exp) => /present/i.test(exp.duration || "");
 
-const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-
-// Start month of a duration like "Jul 2025 - Sep 2025 · 2 mos" or "Aug 26 - Present",
-// as a sortable number (year * 12 + month). Unparseable durations sort last.
-function startValue(duration = "") {
-  const match = duration.match(/([a-z]{3})[a-z]*\.?\s+(\d{2,4})/i);
-  if (!match) return -Infinity;
-  const month = MONTHS.indexOf(match[1].toLowerCase());
-  if (month === -1) return -Infinity;
-  const year = match[2].length === 2 ? 2000 + Number(match[2]) : Number(match[2]);
-  return year * 12 + month;
-}
-
-// Newest first: current roles on top, then by start date. Ties keep the admin order.
-const newestFirst = (experiences) =>
-  [...experiences].sort(
-    (a, b) => isCurrent(b) - isCurrent(a) || startValue(b.duration) - startValue(a.duration)
-  );
-
 const PhotoStrip = ({ exp, onSelect }) => (
   <ul aria-label={`Photos from ${exp.company}`} className="mt-6 grid max-w-md grid-cols-3 gap-2">
     {exp.photos.map((photo, index) => (
@@ -139,8 +120,9 @@ const Experience = ({ experiences }) => {
 
   return (
     <Section id="experience" title="Experience">
+      {/* Shown in the order set in /admin (content is fetched by order_index). */}
       <ol className="space-y-10">
-        {newestFirst(experiences).map((exp) => (
+        {experiences.map((exp) => (
           <ExperienceItem key={exp.id} exp={exp} onSelectPhoto={setSelectedPhoto} />
         ))}
       </ol>
